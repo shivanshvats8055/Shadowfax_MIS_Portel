@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadowfax LCV Operations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        .hidden-section { display: none; }
+
+        .login-bg {
+            background-image: url('1754378472832-How-to-Start-a-Shadowfax-Franchise-A-Step-by-Step-Guide.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .login-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 249, 255, 0.88) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 antialiased">
+
+    <nav id="navbar" class="bg-blue-600 text-white p-4 flex justify-between items-center shadow-md hidden-section">
+        <h1 class="text-xl font-bold tracking-wide">LCV Operations Portal</h1>
+        <div class="flex items-center gap-5">
+            <span id="user-display" class="font-medium text-blue-50"></span>
+            <button onclick="logout()" class="bg-red-500 hover:bg-red-600 px-5 py-2 rounded-md text-sm font-bold shadow-sm transition-all">Logout</button>
+        </div>
+    </nav>
+
+    <div id="auth-section" class="min-h-screen flex items-center justify-center relative login-bg">
+        <div class="login-overlay"></div>
+        
+        <div class="bg-white/95 p-10 rounded-2xl shadow-2xl w-[420px] relative z-10 border border-white">
+            <div class="flex justify-center mb-8">
+                <div class="flex flex-col items-center">
+                    <span class="text-4xl font-extrabold tracking-tighter text-gray-800">
+                        <span class="text-gray-900">SHADOW</span><span class="text-[#39ac8c]">FAX</span>
+                    </span>
+                    <span class="text-xs font-bold text-[#39ac8c] tracking-[0.2em] uppercase mt-1">Think ahead!</span>
+                </div>
+            </div>
+            
+            <div id="auth-error" class="text-red-600 text-sm mb-5 text-center p-3 rounded-lg bg-red-50 border border-red-100 hidden-section font-medium"></div>
+            <div id="auth-success" class="text-green-600 text-sm mb-5 text-center p-3 rounded-lg bg-green-50 border border-green-100 hidden-section font-medium"></div>
+
+            <div id="login-container">
+                <div class="flex mb-6 border-b border-gray-200">
+                    <button id="tab-hub" onclick="switchTab('hub')" class="w-1/2 pb-3 text-sm font-bold border-b-2 border-[#39ac8c] text-[#39ac8c] transition-colors">Hub User</button>
+                    <button id="tab-admin" onclick="switchTab('admin')" class="w-1/2 pb-3 text-sm font-bold border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition-colors">Central Admin</button>
+                </div>
+
+                <div id="hub-login-form">
+                    <div class="mb-5">
+                        <label class="block text-sm font-semibold mb-2 text-gray-700">Hub Email</label>
+                        <input type="email" id="hub-login-email" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#39ac8c] outline-none transition-all shadow-sm" value="hi@shadowfax.in">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold mb-2 text-gray-700">Password</label>
+                        <input type="password" id="hub-login-password" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#39ac8c] outline-none transition-all shadow-sm" value="password">
+                    </div>
+                    <button onclick="handleHubLogin()" class="w-full bg-blue-600 text-white p-3.5 rounded-lg hover:bg-blue-700 font-bold text-lg shadow-md transition-all mt-2">Access Hub</button>
+                    
+                    <p class="text-center text-sm text-gray-500 mt-6">
+                        New Hub Incharge? <button onclick="showSignup()" class="text-[#39ac8c] font-bold hover:underline">Sign up here</button>
+                    </p>
+                </div>
+
+                <div id="admin-login-form" class="hidden-section">
+                    <p class="text-xs text-gray-500 mb-4 text-center">Secure OTP access restricted to authorized Central Team members only.</p>
+                    <div class="mb-5">
+                        <label class="block text-sm font-semibold mb-2 text-gray-700">Admin Email</label>
+                        <input type="email" id="admin-login-email" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#39ac8c] outline-none transition-all shadow-sm" value="admin@shadowfax.in">
+                    </div>
+                    <div id="otp-area" class="mb-6 hidden-section">
+                        <label class="block text-sm font-semibold mb-2 text-gray-700">Enter OTP</label>
+                        <input type="text" id="admin-otp" maxlength="4" class="w-full text-center tracking-widest text-2xl border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-[#39ac8c] outline-none shadow-sm" placeholder="----">
+                        <p class="text-xs text-blue-600 font-medium text-center mt-2">(Demo: Use 1234)</p>
+                    </div>
+                    <button id="btn-send-otp" onclick="sendAdminOTP()" class="w-full bg-gray-800 text-white p-3.5 rounded-lg hover:bg-black font-bold text-lg shadow-md transition-all mt-2">Send Secure OTP</button>
+                    <button id="btn-verify-otp" onclick="verifyAdminOTP()" class="w-full bg-[#39ac8c] text-white p-3.5 rounded-lg hover:bg-[#2d8a70] font-bold text-lg shadow-md transition-all mt-2 hidden-section">Verify & Login</button>
+                </div>
+            </div>
+
+            <div id="signup-container" class="hidden-section">
+                <h3 class="text-xl font-bold mb-6 text-center text-gray-800 border-b pb-3">Hub User Registration</h3>
+                <div class="space-y-4">
+                    <input type="text" id="signup-name" placeholder="Full Name" class="w-full border border-gray-300 p-2.5 rounded-lg outline-none">
+                    <input type="email" id="signup-email" placeholder="Shadowfax Email" class="w-full border border-gray-300 p-2.5 rounded-lg outline-none">
+                    <input type="password" id="signup-password" placeholder="Password" class="w-full border border-gray-300 p-2.5 rounded-lg outline-none">
+                    <input type="password" id="signup-confirm" placeholder="Confirm Password" class="w-full border border-gray-300 p-2.5 rounded-lg outline-none">
+                    <button onclick="handleSignup()" class="w-full bg-[#39ac8c] text-white p-3 rounded-lg font-bold hover:bg-[#2d8a70] transition-colors">Create Account</button>
+                    <button onclick="showLogin()" class="w-full text-gray-500 text-sm font-bold mt-2 hover:text-gray-800">Cancel & Back to Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="hub-dashboard" class="max-w-7xl mx-auto p-6 md:p-8 hidden-section fade-in">
+        <h2 class="text-3xl font-extrabold mb-8 text-gray-900 border-b-2 border-gray-200 pb-4">Hub Dashboard (<span id="hub-user-name" class="text-blue-600"></span>)</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                <p class="text-gray-500 text-sm font-bold uppercase tracking-wide">My Open Requests</p>
+                <p id="hub-pending-count" class="text-4xl font-black text-blue-600 mt-2">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                <p class="text-gray-500 text-sm font-bold uppercase tracking-wide">My Approved Requests</p>
+                <p id="hub-approved-count" class="text-4xl font-black text-green-600 mt-2">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                <p class="text-gray-500 text-sm font-bold uppercase tracking-wide">Last Logged Vehicle</p>
+                <p id="hub-last-vehicle" class="text-2xl font-black text-gray-800 mt-3 truncate">N/A</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-1">
+                <h3 class="text-xl font-bold mb-5 border-b pb-3 text-gray-800">New Vehicle Request</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Vehicle Type</label>
+                        <select id="req-type" class="w-full border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="Fixed">Fixed</option>
+                            <option value="Ad-hoc">Ad-hoc</option>
+                        </select>
+                    </div>
+
+                    <div id="zoho-metrics" class="bg-blue-50 border border-blue-100 p-3.5 rounded-lg mt-2 hidden-section">
+                        <div class="flex items-center gap-1.5 mb-3">
+                            <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"></path><path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"></path></svg>
+                            <p class="text-[11px] text-blue-800 font-bold uppercase tracking-wider">Zoho Hub Analytics</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-sm">
+                            <div class="bg-white p-2 rounded shadow-sm"><span class="block text-gray-500 text-[10px] uppercase font-semibold">D-1 Load</span><span class="font-bold">145 Shipments</span></div>
+                            <div class="bg-white p-2 rounded shadow-sm"><span class="block text-gray-500 text-[10px] uppercase font-semibold">Utilization</span><span class="font-bold text-green-600">92%</span></div>
+                            <div class="bg-white p-2 rounded shadow-sm col-span-2"><span class="block text-gray-500 text-[10px] uppercase font-semibold">Large Shipment Clearance</span><span class="font-bold text-gray-800 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-green-500"></span> Cleared</span></div>
+                        </div>
+                    </div>
+
+                    <input type="number" id="req-duration" class="w-full border border-gray-300 p-2.5 rounded-lg mt-2" placeholder="Duration (Days)">
+                    <input type="date" id="req-date" class="w-full border border-gray-300 p-2.5 rounded-lg mt-2">
+                    <button onclick="submitRequest()" class="w-full bg-[#39ac8c] text-white px-5 py-3 rounded-lg font-bold mt-4 hover:bg-[#2d8a70] transition-colors">Submit Request</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-2">
+                <h3 class="text-xl font-bold mb-5 border-b pb-3 text-gray-800">My Past Requests</h3>
+                <div class="overflow-hidden rounded-lg border border-gray-200">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-700 border-b border-gray-200">
+                                <th class="p-3.5 font-semibold">Req ID</th>
+                                <th class="p-3.5 font-semibold">Type</th>
+                                <th class="p-3.5 font-semibold">Days</th>
+                                <th class="p-3.5 font-semibold">Requested On</th>
+                                <th class="p-3.5 font-semibold">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hub-requests-body" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-gray-200 mb-8">
+            <h3 class="text-2xl font-bold mb-2 text-gray-800">Daily MIS & Attendance Log</h3>
+            <p class="text-sm text-gray-500 mb-6">Select a vehicle from the master database to log today's operations.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 bg-gray-50 p-5 rounded-lg border border-gray-200">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">1. Select Date</label>
+                    <input type="date" id="mis-date" onchange="renderMISLogs()" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none shadow-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">2. Select Hub Vehicle</label>
+                    <select id="mis-vehicle-select" onchange="fetchVehicleData()" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none shadow-sm font-semibold">
+                        <option value="">-- Select Assigned Vehicle --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="fetched-vehicle-data" class="hidden-section mb-8">
+                <h4 class="text-sm font-bold text-blue-800 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"></path></svg>
+                    Fetched Master Data (Read-Only)
+                </h4>
+                <div class="bg-blue-50/50 p-5 rounded-lg border border-blue-100">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-y-4 gap-x-6 text-sm">
+                        <div><p class="text-gray-500 text-xs font-semibold">Driver Name</p><p id="fetch-driver" class="font-bold text-gray-900">-</p></div>
+                        <div><p class="text-gray-500 text-xs font-semibold">Driver Number</p><p id="fetch-driver-no" class="font-bold text-gray-900">-</p></div>
+                        <div><p class="text-gray-500 text-xs font-semibold">Replacement Vehicle</p><p id="fetch-replacement" class="font-bold text-gray-900">-</p></div>
+                        <div><p class="text-gray-500 text-xs font-semibold">Deployment Date</p><p id="fetch-dep-date" class="font-bold text-gray-900">-</p></div>
+                        
+                        <div><p class="text-gray-500 text-xs font-semibold">Hub Name / POD</p><p id="fetch-hub-pod" class="font-bold text-gray-900">-</p></div>
+                        <div><p class="text-gray-500 text-xs font-semibold">City / Zone</p><p id="fetch-zone" class="font-bold text-gray-900">-</p></div>
+                        <div><p class="text-gray-500 text-xs font-semibold">State Head</p><p id="fetch-state-head" class="font-bold text-gray-900">-</p></div>
+                        <div><p class="text-gray-500 text-xs font-semibold">Deployment Phase</p><p id="fetch-phase" class="font-bold text-gray-900">-</p></div>
+
+                        <div><p class="text-gray-500 text-xs font-semibold">Vendor Name</p><p id="fetch-vendor" class="font-bold text-gray-900">-</p></div>
+                        <div><p class="text-gray-500 text-xs font-semibold">Vendor POC / Contact</p><p id="fetch-vendor-poc" class="font-bold text-gray-900">-</p></div>
+                        <div><p class="text-gray-500 text-xs font-semibold">Requirement / Type</p><p id="fetch-req-type" class="font-bold text-gray-900">-</p></div>
+                        <div><p class="text-gray-500 text-xs font-semibold">Rates (Working / Day)</p><p id="fetch-rates" class="font-bold text-green-700">-</p></div>
+                        
+                        <div class="col-span-2 md:col-span-4 border-t border-blue-100 pt-3 mt-1 flex gap-8">
+                            <div><p class="text-gray-500 text-xs font-semibold">D-1 Clearance</p><p id="fetch-d1" class="font-bold text-[#39ac8c] text-base">-</p></div>
+                            <div><p class="text-gray-500 text-xs font-semibold">D-2 Clearance</p><p id="fetch-d2" class="font-bold text-[#39ac8c] text-base">-</p></div>
+                            <div><p class="text-gray-500 text-xs font-semibold">D-7 Clearance</p><p id="fetch-d7" class="font-bold text-[#39ac8c] text-base">-</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4 border-b pb-2">3. Daily Operations Input</h4>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">HI Attendance</label>
+                    <select id="mis-status" class="w-full border border-gray-300 p-2.5 rounded-lg disabled:bg-gray-100 outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="No_Response">No Response</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Vehicle Used?</label>
+                    <select id="mis-used" class="w-full border border-gray-300 p-2.5 rounded-lg disabled:bg-gray-100 outline-none focus:ring-2 focus:ring-blue-500" disabled>
+                        <option value="Yes">Yes (In Use)</option>
+                        <option value="No">No (Idle/Breakdown)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Rider ID</label>
+                    <input type="text" id="mis-rider" class="w-full border border-gray-300 p-2.5 rounded-lg disabled:bg-gray-100 outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g. SFX-R-102" disabled>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Runsheet ID</label>
+                    <input type="text" id="mis-runsheet" class="w-full border border-gray-300 p-2.5 rounded-lg disabled:bg-gray-100 outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g. RS-50992" disabled>
+                </div>
+                <div class="md:col-span-3">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Remarks / Notes</label>
+                    <input type="text" id="mis-remarks" class="w-full border border-gray-300 p-2.5 rounded-lg disabled:bg-gray-100 outline-none focus:ring-2 focus:ring-blue-500" placeholder="Any issues, delays, or notes..." disabled>
+                </div>
+                <div class="flex items-end">
+                    <button id="btn-save-mis" onclick="submitMIS()" class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 font-bold transition-colors shadow-sm disabled:bg-gray-300 disabled:cursor-not-allowed" disabled>Log Attendance</button>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-200 pt-8">
+                <div class="flex justify-between items-end mb-4">
+                    <div>
+                        <h4 class="text-xl font-bold text-gray-800">Pending Dispatch & Clearance</h4>
+                        <p class="text-sm text-gray-500">Vehicles must be logged in attendance above before they can be cleared for their first run.</p>
+                    </div>
+                </div>
+                <div class="overflow-hidden rounded-lg border border-gray-200">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700 border-b border-gray-200">
+                                <th class="p-3.5 font-semibold">Vehicle</th>
+                                <th class="p-3.5 font-semibold">Rider ID</th>
+                                <th class="p-3.5 font-semibold">Usage</th>
+                                <th class="p-3.5 font-semibold">HI Attendance</th>
+                                <th class="p-3.5 font-semibold text-center">First Run Status</th>
+                                <th class="p-3.5 font-semibold text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mis-logs-body" class="divide-y divide-gray-100 bg-white">
+                            <tr><td colspan="6" class="p-5 text-center text-gray-500 italic">No attendance logged for selected date.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-dashboard" class="max-w-7xl mx-auto p-6 md:p-8 hidden-section fade-in">
+        <h2 class="text-3xl font-extrabold mb-8 text-gray-900 border-b-2 border-gray-200 pb-4">Central Logistics Dashboard</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <p class="text-gray-500 text-sm font-bold uppercase tracking-wide">Pending Requests</p>
+                <p id="admin-pending-count" class="text-4xl font-black text-blue-600 mt-2">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-[#39ac8c]">
+                <p class="text-gray-500 text-sm font-bold uppercase tracking-wide">Ad-hoc Approved Today</p>
+                <p id="admin-adhoc-today-count" class="text-4xl font-black text-[#39ac8c] mt-2">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <p class="text-gray-500 text-sm font-bold uppercase tracking-wide">Active Fixed Vehicles</p>
+                <p class="text-4xl font-black text-gray-800 mt-2">42</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-8">
+            <h3 class="text-xl font-bold mb-5 border-b pb-3 text-gray-800 flex items-center gap-2">
+                <svg class="w-6 h-6 text-[#39ac8c]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                Ad-hoc Approval Analytics (Day-Wise)
+            </h3>
+            <div class="overflow-hidden rounded-lg border border-gray-200">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-50 text-gray-700 border-b border-gray-200">
+                            <th class="p-3.5 font-semibold">Date</th>
+                            <th class="p-3.5 font-semibold">Total Requests Received</th>
+                            <th class="p-3.5 font-semibold">Total Fleet Approved</th>
+                            <th class="p-3.5 font-semibold text-center bg-green-50">Approved Ad-hoc Count</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-adhoc-analytics-body" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h3 class="text-xl font-bold mb-5 border-b pb-3 text-gray-800">Vehicle Request Queue</h3>
+            <div class="overflow-hidden rounded-lg border border-gray-200">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-50 text-gray-700 border-b border-gray-200">
+                            <th class="p-3.5 font-semibold">Req ID</th>
+                            <th class="p-3.5 font-semibold">Hub Email</th>
+                            <th class="p-3.5 font-semibold">Type</th>
+                            <th class="p-3.5 font-semibold">Days</th>
+                            <th class="p-3.5 font-semibold">Requested On</th>
+                            <th class="p-3.5 font-semibold">Status</th>
+                            <th class="p-3.5 font-semibold text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-requests-body" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- MOCK DATABASE DATA ---
+        const ADMIN_EMAILS = ['admin@shadowfax.in', 'central@shadowfax.in'];
+        let hubUsers = [{ name: 'Demo HI', email: 'hi@shadowfax.in', password: 'password' }];
+        let todayStr = new Date().toISOString().split('T')[0];
+        let requests = [{ id: 'REQ001', hubEmail: 'hi@shadowfax.in', type: 'Ad-hoc', duration: 2, requestedDate: '2026-03-20', status: 'Pending' }];
+
+        // Master Fleet Database simulating a Google Sheet sync
+        let hubFleet = [
+            {
+                vehicleNo: 'KA-01-AB-1234', hubEmail: 'hi@shadowfax.in', hubName: 'BLR-South', podMapped: 'POD-A',
+                stateHead: 'Rahul S.', city: 'Bengaluru', zone: 'South', deploymentPhase: 'Phase 1', requirement: 'Fixed',
+                status: 'Active', model: 'Tata Ace', vendorName: 'FastTrack Logistics', vendorPoc: 'Amit', vendorContact: '9988776655',
+                email: 'amit@fasttrack.com', workingRate: '₹1,500', dayRate: '₹1,500', deploymentDate: '2025-01-10', vehicleCount: 1,
+                vehicleType: 'LCV', replacementVehicle: 'None', driverName: 'Kumar S.', driverNumber: '9876543210',
+                d1Clearance: '145', d2Clearance: '120', d7Clearance: '800'
+            },
+            {
+                vehicleNo: 'MH-04-XYZ-9988', hubEmail: 'hi@shadowfax.in', hubName: 'BLR-South', podMapped: 'POD-B',
+                stateHead: 'Rahul S.', city: 'Bengaluru', zone: 'South', deploymentPhase: 'Phase 2', requirement: 'Ad-hoc',
+                status: 'Active', model: 'Mahindra Intra', vendorName: 'Speedy Wheels', vendorPoc: 'Priya', vendorContact: '9911223344',
+                email: 'priya@speedy.com', workingRate: '₹1,800', dayRate: '₹1,800', deploymentDate: '2026-03-15', vehicleCount: 1,
+                vehicleType: 'LCV', replacementVehicle: 'None', driverName: 'Singh A.', driverNumber: '9123456789',
+                d1Clearance: '90', d2Clearance: '180', d7Clearance: '500'
+            }
+        ];
+
+        let misLogs = []; 
+        let currentUser = null;
+        let pendingAdminEmail = ''; 
+
+        // --- AUTHENTICATION LOGIC ---
+        function showError(msg) { document.getElementById('auth-error').innerText = msg; document.getElementById('auth-error').style.display = 'block'; document.getElementById('auth-success').style.display = 'none'; }
+        function showSuccess(msg) { document.getElementById('auth-success').innerText = msg; document.getElementById('auth-success').style.display = 'block'; document.getElementById('auth-error').style.display = 'none'; }
+        function clearMessages() { document.getElementById('auth-error').style.display = 'none'; document.getElementById('auth-success').style.display = 'none'; }
+        
+        function switchTab(tab) {
+            clearMessages();
+            const btnHub = document.getElementById('tab-hub'), btnAdmin = document.getElementById('tab-admin');
+            if (tab === 'hub') {
+                document.getElementById('hub-login-form').style.display = 'block'; document.getElementById('admin-login-form').style.display = 'none';
+                btnHub.className = "w-1/2 pb-3 text-sm font-bold border-b-2 border-[#39ac8c] text-[#39ac8c] transition-colors";
+                btnAdmin.className = "w-1/2 pb-3 text-sm font-bold border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition-colors";
+            } else {
+                document.getElementById('hub-login-form').style.display = 'none'; document.getElementById('admin-login-form').style.display = 'block';
+                btnAdmin.className = "w-1/2 pb-3 text-sm font-bold border-b-2 border-[#39ac8c] text-[#39ac8c] transition-colors";
+                btnHub.className = "w-1/2 pb-3 text-sm font-bold border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition-colors";
+            }
+        }
+
+        function showSignup() { clearMessages(); document.getElementById('login-container').style.display = 'none'; document.getElementById('signup-container').style.display = 'block'; }
+        function showLogin() { clearMessages(); document.getElementById('signup-container').style.display = 'none'; document.getElementById('login-container').style.display = 'block'; switchTab('hub'); }
+
+        function handleSignup() {
+            const name = document.getElementById('signup-name').value, email = document.getElementById('signup-email').value, pass = document.getElementById('signup-password').value, conf = document.getElementById('signup-confirm').value;
+            if (!name || !email || !pass) return showError("Please fill all fields.");
+            if (!email.endsWith('@shadowfax.in')) return showError("Registration restricted to @shadowfax.in domains.");
+            if (pass !== conf) return showError("Passwords do not match.");
+            if (hubUsers.find(u => u.email === email)) return showError("Email already registered.");
+            hubUsers.push({ name: name, email: email, password: pass });
+            showSuccess("Account created! Please log in.");
+            setTimeout(() => { showLogin(); }, 1500);
+        }
+
+        function handleHubLogin() {
+            const email = document.getElementById('hub-login-email').value, pass = document.getElementById('hub-login-password').value;
+            const user = hubUsers.find(u => u.email === email && u.password === pass);
+            if (!user) return showError("Invalid credentials.");
+            
+            currentUser = user;
+            clearMessages();
+            document.getElementById('hub-user-name').innerText = user.name;
+            
+            populateVehicleDropdown();
+            renderHubDashboard();
+            renderMISLogs();
+            loadSection('hub-dashboard');
+        }
+
+        function sendAdminOTP() {
+            const email = document.getElementById('admin-login-email').value;
+            if (!ADMIN_EMAILS.includes(email)) return showError("Unauthorized Admin Email.");
+            pendingAdminEmail = email;
+            clearMessages();
+            document.getElementById('admin-login-email').disabled = true;
+            document.getElementById('btn-send-otp').style.display = 'none';
+            document.getElementById('otp-area').style.display = 'block';
+            document.getElementById('btn-verify-otp').style.display = 'block';
+            showSuccess("Secure OTP sent to " + email);
+        }
+
+        function verifyAdminOTP() {
+            const otp = document.getElementById('admin-otp').value;
+            if (otp === "1234") { 
+                currentUser = { email: pendingAdminEmail, role: 'admin' };
+                clearMessages();
+                document.getElementById('admin-login-email').disabled = false;
+                document.getElementById('btn-send-otp').style.display = 'block';
+                document.getElementById('otp-area').style.display = 'none';
+                document.getElementById('btn-verify-otp').style.display = 'none';
+                renderAdminDashboard();
+                loadSection('admin-dashboard');
+            } else { showError("Invalid OTP."); }
+        }
+
+        function logout() { currentUser = null; loadSection('auth-section'); }
+
+        function loadSection(sectionId) {
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('hub-dashboard').style.display = 'none';
+            document.getElementById('admin-dashboard').style.display = 'none';
+            document.getElementById('navbar').style.display = 'none';
+            if (sectionId !== 'auth-section') { document.getElementById('navbar').style.display = 'flex'; document.getElementById('user-display').innerText = currentUser.email; }
+            document.getElementById(sectionId).style.display = 'block';
+        }
+
+        // --- VEHICLE REQUEST LOGIC ---
+        function submitRequest() {
+            const type = document.getElementById('req-type').value, duration = document.getElementById('req-duration').value, date = document.getElementById('req-date').value;
+            if(!date) return alert("Please select a start date.");
+            requests.push({ id: 'REQ00' + (requests.length + 1), hubEmail: currentUser.email, type: type, duration: parseInt(duration), requestedDate: date, status: 'Pending' });
+            alert("Vehicle request submitted!");
+            renderHubDashboard();
+        }
+
+        function renderHubDashboard() {
+            const tbody = document.getElementById('hub-requests-body');
+            tbody.innerHTML = '';
+            const myRequests = requests.filter(r => r.hubEmail === currentUser.email).sort((a,b) => b.requestedDate.localeCompare(a.requestedDate));
+            document.getElementById('hub-pending-count').innerText = myRequests.filter(r => r.status === 'Pending').length;
+            document.getElementById('hub-approved-count').innerText = myRequests.filter(r => r.status === 'Approved').length;
+
+            myRequests.forEach(req => {
+                let statusColor = req.status === 'Approved' ? 'text-green-600 bg-green-50' : (req.status === 'Rejected' ? 'text-red-600 bg-red-50' : 'text-blue-600 bg-blue-50');
+                tbody.innerHTML += `<tr class="hover:bg-gray-50 border-t border-gray-100"><td class="p-3.5 font-medium">${req.id}</td><td class="p-3.5">${req.type}</td><td class="p-3.5">${req.duration} Days</td><td class="p-3.5 text-gray-500">${req.requestedDate}</td><td class="p-3.5"><span class="px-2 py-1 rounded font-semibold text-xs uppercase tracking-wide ${statusColor}">${req.status}</span></td></tr>`;
+            });
+        }
+
+
+        // --- LIVE DATABASE MIS LOGIC ---
+        function populateVehicleDropdown() {
+            const select = document.getElementById('mis-vehicle-select');
+            select.innerHTML = '<option value="">-- Select Assigned Vehicle --</option>';
+            const myVehicles = hubFleet.filter(v => v.hubEmail === currentUser.email);
+            myVehicles.forEach(v => {
+                const option = document.createElement('option');
+                option.value = v.vehicleNo;
+                option.innerText = `${v.vehicleNo} (${v.model} - ${v.requirement})`;
+                select.appendChild(option);
+            });
+        }
+
+        function fetchVehicleData() {
+            const vehicleNo = document.getElementById('mis-vehicle-select').value;
+            const dataCard = document.getElementById('fetched-vehicle-data');
+            const inputs = ['mis-status', 'mis-used', 'mis-rider', 'mis-runsheet', 'mis-remarks', 'btn-save-mis'].map(id => document.getElementById(id));
+
+            if (!vehicleNo) {
+                dataCard.style.display = 'none';
+                inputs.forEach(el => el.disabled = true);
+                return;
+            }
+
+            const data = hubFleet.find(v => v.vehicleNo === vehicleNo);
+            if (data) {
+                document.getElementById('fetch-driver').innerText = data.driverName;
+                document.getElementById('fetch-driver-no').innerText = data.driverNumber;
+                document.getElementById('fetch-replacement').innerText = data.replacementVehicle;
+                document.getElementById('fetch-dep-date').innerText = data.deploymentDate;
+                document.getElementById('fetch-hub-pod').innerText = `${data.hubName} / ${data.podMapped}`;
+                document.getElementById('fetch-zone').innerText = `${data.city} / ${data.zone}`;
+                document.getElementById('fetch-state-head').innerText = data.stateHead;
+                document.getElementById('fetch-phase').innerText = data.deploymentPhase;
+                document.getElementById('fetch-vendor').innerText = data.vendorName;
+                document.getElementById('fetch-vendor-poc').innerText = `${data.vendorPoc} (${data.vendorContact})`;
+                document.getElementById('fetch-req-type').innerText = `${data.requirement} / ${data.vehicleType}`;
+                document.getElementById('fetch-rates').innerText = `${data.workingRate} / ${data.dayRate}`;
+                document.getElementById('fetch-d1').innerText = data.d1Clearance;
+                document.getElementById('fetch-d2').innerText = data.d2Clearance;
+                document.getElementById('fetch-d7').innerText = data.d7Clearance;
+                
+                dataCard.style.display = 'block';
+                inputs.forEach(el => el.disabled = false);
+            }
+        }
+
+        // FULLY UPDATED FOR GOOGLE SHEETS LIVE API
+        function submitMIS() {
+            const attDate = document.getElementById('mis-date').value;
+            const vehicleNo = document.getElementById('mis-vehicle-select').value;
+            const status = document.getElementById('mis-status').value;
+            const used = document.getElementById('mis-used').value;
+            const rider = document.getElementById('mis-rider').value;
+            const runsheet = document.getElementById('mis-runsheet').value;
+            const remarks = document.getElementById('mis-remarks').value;
+            
+            if(!rider) return alert("Rider ID is required.");
+            if(misLogs.find(l => l.vehicle === vehicleNo && l.date === attDate)) return alert(`Attendance for ${vehicleNo} already logged today.`);
+
+            const newLog = {
+                id: 'LOG_' + Date.now(),
+                date: attDate,
+                hubEmail: currentUser.email,
+                vehicle: vehicleNo,
+                status: status,
+                used: used,
+                rider: rider,
+                runsheet: runsheet,
+                remarks: remarks
+            };
+
+            // LIVE DATABASE CONNECTION
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbwXck8K62rJEeEGfds9Ez5LKCc-hKlIqzfLRVFX3Kr41JCiT6xXkX8kBpJbOQMyRX7A/exec';
+            const saveBtn = document.getElementById('btn-save-mis');
+            saveBtn.innerText = 'Saving to Database...';
+            saveBtn.disabled = true;
+
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors', // Bypasses browser CORS policy for local testing
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(newLog)
+            })
+            .then(() => {
+                alert(`MIS Record for ${attDate} successfully sent to Google Sheets Database!`);
+                
+                // Update local UI immediately after saving
+                newLog.firstRunReady = false; 
+                misLogs.push(newLog);
+                
+                document.getElementById('hub-last-vehicle').innerText = vehicleNo;
+                ['mis-vehicle-select', 'mis-rider', 'mis-runsheet', 'mis-remarks'].forEach(id => document.getElementById(id).value = '');
+                fetchVehicleData(); // Hides the card
+                renderMISLogs();
+
+                saveBtn.innerText = 'Log Attendance';
+                saveBtn.disabled = false;
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                alert("Failed to save to database. Check your internet connection.");
+                saveBtn.innerText = 'Log Attendance';
+                saveBtn.disabled = false;
+            });
+        }
+
+        function renderMISLogs() {
+            const tbody = document.getElementById('mis-logs-body');
+            tbody.innerHTML = '';
+            const selectedDate = document.getElementById('mis-date').value;
+            const myLogs = misLogs.filter(l => l.hubEmail === currentUser.email && l.date === selectedDate);
+
+            if(myLogs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-5 text-center text-gray-500 italic">No attendance logged for selected date.</td></tr>`;
+                return;
+            }
+
+            myLogs.forEach(log => {
+                let statusColor = log.status === 'Present' ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50';
+                let usageColor = log.used === 'Yes' ? 'text-blue-600' : 'text-gray-500';
+                
+                let firstRunBadge = log.firstRunReady ? `<span class="text-green-600 font-bold flex items-center justify-center gap-1"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> Cleared</span>` : `<span class="text-yellow-600 font-bold">Pending</span>`;
+                let actionBtn = log.firstRunReady ? `<button disabled class="bg-gray-100 text-gray-400 px-3 py-1.5 rounded text-xs font-semibold cursor-not-allowed">Ready</button>` : `<button onclick="markFirstRun('${log.id}')" class="bg-[#39ac8c] text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-[#2d8a70] shadow-sm transition">Clear for 1st Run</button>`;
+
+                tbody.innerHTML += `<tr class="hover:bg-gray-50 border-t border-gray-100"><td class="p-3.5 font-bold text-gray-800">${log.vehicle}</td><td class="p-3.5 text-gray-600">${log.rider}</td><td class="p-3.5 font-semibold ${usageColor}">${log.used}</td><td class="p-3.5"><span class="px-2 py-1 rounded text-xs font-bold uppercase tracking-wide ${statusColor}">${log.status}</span></td><td class="p-3.5 text-center">${firstRunBadge}</td><td class="p-3.5 text-center">${actionBtn}</td></tr>`;
+            });
+        }
+
+        function markFirstRun(logId) {
+            const log = misLogs.find(l => l.id === logId);
+            if(log) { log.firstRunReady = true; renderMISLogs(); }
+        }
+
+        // --- ADMIN LOGIC ---
+        function renderAdminDashboard() {
+            document.getElementById('admin-pending-count').innerText = requests.filter(r => r.status === 'Pending').length;
+            document.getElementById('admin-adhoc-today-count').innerText = requests.filter(r => r.status === 'Approved' && r.type === 'Ad-hoc' && r.requestedDate === todayStr).length;
+
+            const tbodyPending = document.getElementById('admin-requests-body');
+            tbodyPending.innerHTML = '';
+            requests.forEach(req => {
+                let statusColor = req.status === 'Approved' ? 'text-green-600 bg-green-50 px-2 py-1 rounded' : (req.status === 'Rejected' ? 'text-red-600 bg-red-50 px-2 py-1 rounded' : 'text-blue-600 bg-blue-50 px-2 py-1 rounded');
+                let actions = req.status === 'Pending' ? `<button onclick="updateStatus('${req.id}', 'Approved')" class="bg-[#39ac8c] text-white px-3 py-1.5 rounded text-xs mr-2 font-semibold hover:bg-[#2d8a70] shadow-sm transition">Approve</button><button onclick="updateStatus('${req.id}', 'Rejected')" class="bg-red-500 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-red-600 shadow-sm transition">Reject</button>` : `<span class="text-gray-400 text-xs font-medium uppercase tracking-wider">Resolved</span>`;
+                tbodyPending.innerHTML += `<tr class="hover:bg-gray-50 border-t border-gray-100"><td class="p-3.5 font-medium">${req.id}</td><td class="p-3.5 text-gray-600">${req.hubEmail}</td><td class="p-3.5">${req.type}</td><td class="p-3.5">${req.duration} Days</td><td class="p-3.5 text-gray-500">${req.requestedDate}</td><td class="p-3.5"><span class="font-semibold text-xs uppercase tracking-wide ${statusColor}">${req.status}</span></td><td class="p-3.5 text-center">${actions}</td></tr>`;
+            });
+            renderAdminAnalytics();
+        }
+
+        function updateStatus(reqId, newStatus) { requests.find(r => r.id === reqId).status = newStatus; renderAdminDashboard(); }
+
+        function renderAdminAnalytics() {
+            const tbodyAnalytics = document.getElementById('admin-adhoc-analytics-body');
+            tbodyAnalytics.innerHTML = '';
+            let adhocApprovedCountByDate = {}, totalApprovedCountByDate = {}, totalRequestsCountByDate = {};
+
+            requests.forEach(req => {
+                const date = req.requestedDate;
+                if(!adhocApprovedCountByDate[date]) adhocApprovedCountByDate[date] = 0;
+                if(!totalApprovedCountByDate[date]) totalApprovedCountByDate[date] = 0;
+                if(!totalRequestsCountByDate[date]) totalRequestsCountByDate[date] = 0;
+
+                totalRequestsCountByDate[date]++;
+                if(req.status === 'Approved') totalApprovedCountByDate[date]++;
+                if(req.status === 'Approved' && req.type === 'Ad-hoc') adhocApprovedCountByDate[date]++;
+            });
+
+            let dates = Object.keys(adhocApprovedCountByDate).sort((a,b) => b.localeCompare(a));
+            if(dates.length === 0) return tbodyAnalytics.innerHTML = `<tr><td class="p-4 border-t text-gray-500 italic text-center" colspan="4">No data available yet.</td></tr>`;
+
+            dates.forEach(date => {
+                tbodyAnalytics.innerHTML += `<tr class="hover:bg-gray-50 border-t border-gray-100"><td class="p-3.5 font-bold text-gray-800">${date}</td><td class="p-3.5 text-gray-600">${totalRequestsCountByDate[date]}</td><td class="p-3.5 text-gray-600">${totalApprovedCountByDate[date]}</td><td class="p-3.5 font-black text-[#39ac8c] text-center text-lg bg-green-50/50">${adhocApprovedCountByDate[date]}</td></tr>`;
+            });
+        }
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('mis-date').value = todayStr;
+            document.getElementById('req-date').value = todayStr;
+
+            const reqTypeDropdown = document.getElementById('req-type'), zohoMetricsBox = document.getElementById('zoho-metrics');
+            reqTypeDropdown.addEventListener('change', function() {
+                this.value === 'Fixed' ? zohoMetricsBox.style.display = 'block' : zohoMetricsBox.style.display = 'none';
+            });
+            reqTypeDropdown.dispatchEvent(new Event('change'));
+        });
+    </script>
+</body>
+</html>
